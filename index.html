@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Query Viewer</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 20px;
+        }
+        pre {
+            background: #161b22;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        h2 {
+            color: #58a6ff;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🔍 Dados Capturados da URL</h1>
+
+<h2>URL Completa</h2>
+<pre id="fullUrl"></pre>
+
+<h2>Query Params (? )</h2>
+<pre id="queryData"></pre>
+
+<h2>Fragment (#)</h2>
+<pre id="hashData"></pre>
+
+<script>
+function captureUrlData() {
+    // URL completa
+    document.getElementById('fullUrl').textContent = window.location.href;
+
+    // Query params
+    const params = Object.fromEntries(
+        new URLSearchParams(window.location.search)
+    );
+
+    document.getElementById('queryData').textContent =
+        Object.keys(params).length
+            ? JSON.stringify(params, null, 2)
+            : 'Nenhum parâmetro encontrado';
+
+    // Hash (#)
+    document.getElementById('hashData').textContent =
+        window.location.hash || 'Nenhum fragmento';
+        
+    localStorage.setItem('oauthData', JSON.stringify({
+        query: params,
+        hash: window.location.hash
+    }));
+}
+
+// Executa ao carregar
+captureUrlData();
+
+// Detecta mudança na URL (caso OAuth redirecione)
+window.addEventListener('popstate', captureUrlData);
+</script>
+
+</body>
+</html>
